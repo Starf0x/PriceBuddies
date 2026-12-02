@@ -10,6 +10,12 @@
     // price was scraped with it, so fall back to the product's first shop link.
     $dealUrl = $latestPrice?->getUrl() ?: $product->urls->first()?->buy_url;
 
+    // PriceBuddies: lowest and highest price ever seen for this product, across all its shops.
+    $allPrices = $product->getPriceCache()
+        ->flatMap(fn ($cache) => $cache->getHistory()->values())
+        ->map(fn ($price) => (float) $price)
+        ->filter(fn (float $price) => $price > 0);
+
 @endphp
 <div
     style="{{ Filament\Support\get_color_css_variables(Trend::getColor($product->trend), shades: [300, 500, 400, 600, 800]) }}"
@@ -58,6 +64,13 @@
                             </span>
                         @endif
                     </div>
+                    @if ($latestPrice && $allPrices->isNotEmpty())
+                        <span class="pb-card-range text-xs text-gray-500 dark:text-gray-400 block mt-1">
+                            <span title="{{ __('Lowest price seen') }}">&#8595; {{ __('Lowest') }} <strong style="color: rgb(var(--success-500))">{{ $latestPrice->formatPrice($allPrices->min()) }}</strong></span>
+                            <span class="mx-1">&middot;</span>
+                            <span title="{{ __('Highest price seen') }}">&#8593; {{ __('Highest') }} <strong style="color: rgb(var(--danger-500))">{{ $latestPrice->formatPrice($allPrices->max()) }}</strong></span>
+                        </span>
+                    @endif
                     @if ($latestPrice?->hasPriceFactor())
                         <span class="text-xs text-gray-500 dark:text-gray-400 block mb-2 mt-1">
                             <x-price-factor-price :cache="$latestPrice" />

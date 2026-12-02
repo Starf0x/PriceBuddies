@@ -173,6 +173,14 @@ class PriceCacheDto
         return collect($this->history)->reverse()->take($count)->reverse();
     }
 
+    /**
+     * Format any amount in this entry's currency and locale.
+     */
+    public function formatPrice(float|int $value): string
+    {
+        return CurrencyHelper::toString($value, locale: $this->locale, iso: $this->currency);
+    }
+
     public function getAggregateFormatted(): array
     {
         $history = $this->getHistory();
